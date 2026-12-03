@@ -1,6 +1,6 @@
 # Two Sunshine stream targets on one Plasma Wayland desktop
 
-**Status: review draft, partially verified.** This recipe describes a two-instance layout built on Nobara Linux 44 with KDE Plasma/KWin 6.7.5 on Wayland and the unmodified Sunshine `v2026.914.233613` binary. Virtual-display capture and resume were exercised. A complete pass over both host entries in one session, and autostart after a fresh Plasma login, were **not** verified. See [Verification status](#verification-status) before relying on it, and `TROUBLESHOOTING.md` for symptom-based checks.
+This recipe describes a two-instance layout built on Nobara Linux 44 with KDE Plasma/KWin 6.7.5 on Wayland and the unmodified Sunshine `v2026.914.233613` binary. Virtual-display capture and resume were exercised. A complete pass over both host entries in one session, and autostart after a fresh Plasma login, were **not** verified. See [Verification status](#verification-status) before relying on it, and `TROUBLESHOOTING.md` for symptom-based checks.
 
 ## What this recipe does
 
