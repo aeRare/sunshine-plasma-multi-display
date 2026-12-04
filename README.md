@@ -386,6 +386,11 @@ The second profile does not modify the primary. The only change to the primary i
 - Krfb source and issue tracker — <https://invent.kde.org/network/krfb>
 - Local command reference: `krfb-virtualmonitor --help` on the target system.
 
+## AI assistance
+
+Large language models helped draft and edit this guide. The hands-on tests
+described in the verification section were performed by the repository maintainer.
+
 ## License
 
 This guide is licensed under [CC BY 4.0](LICENCE). It does not distribute or license Sunshine itself.
