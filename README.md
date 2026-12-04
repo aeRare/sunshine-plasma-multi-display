@@ -1,6 +1,6 @@
 # Two Sunshine stream targets on one Plasma Wayland desktop
 
-This recipe describes a two-instance layout built on Nobara Linux 44 with KDE Plasma/KWin 6.7.5 on Wayland and the unmodified Sunshine `v2026.914.233613` binary. Virtual-display capture and resume were exercised. A complete pass over both host entries in one session, and autostart after a fresh Plasma login, were **not** verified. See [Verification status](#verification-status) before relying on it, and `TROUBLESHOOTING.md` for symptom-based checks.
+This guide describes a two-instance setup using stock Sunshine `v2026.914.233613` on Nobara Linux 44 with KDE Plasma/KWin 6.7.5 on Wayland. Both Artemis host entries were tested on a Galaxy Tab S9. See [Verification status](#verification-status) for what worked and [Troubleshooting](Troubleshooting.md) for common problems.
 
 ## What this recipe does
 
@@ -61,18 +61,19 @@ Confirmed on the reference machine:
 - two Sunshine instances from separate configuration homes, each with its own app catalogue, port family, and client pairing;
 - `krfb-virtualmonitor` adding a usable virtual output to the running Plasma session;
 - Sunshine capturing the virtual output, and resume working for that stream;
-- the second host entry appearing as a separate card in Artemis;
+- the Galaxy Tab S9 opening both Artemis host entries: Desktop showed the expected ultrawide workspace, and Tablet showed the virtual output with a distinctive test window;
+- touch landing on the Tablet output, and the Plasma on-screen keyboard opening and closing there;
 - the touch limitation described below, and the mouse workaround.
 
 Not yet confirmed:
 
-- a single end-to-end pass that opens both cards, leaves drafts open, switches between them, and returns;
-- autostart of `krfb-virtualmonitor` and the second Sunshine instance after a fresh Plasma login;
-- behavior when the physical or virtual output is unplugged, disabled, or lost during a stream;
-- keyboard, audio, long-run stability, and clients other than Artemis;
+- draft continuity when switching between the two cards;
+- autostart of the second Sunshine instance after a fresh Plasma login;
+- fallback behavior across other display layouts or physical monitor disconnections;
+- typing with the on-screen keyboard, audible audio on the client, and long-run stability;
 - two simultaneous streams.
 
-Do not describe this draft as fully tested, production-ready, or isolated.
+Phone testing and clients other than Artemis are outside the scope of this guide.
 
 ## Requirements
 
@@ -160,10 +161,10 @@ If your primary already works and has a correct explicit `output_name`, leave th
 In a local Konsole:
 
 ```bash
-krfb-virtualmonitor --name Virtual-Tablet --resolution 1920x1200
+krfb-virtualmonitor --name Tablet --resolution 1920x1200
 ```
 
-Leave it running. It blocks; `Ctrl+C` in that terminal removes the output. The output is persistent only while that process is alive; it is not a boot-time virtual EDID. The name is arbitrary but must be unique and must match `output_name` exactly. The resolution is the tested one; use a mode your client and panel handle.
+Leave it running. It blocks; `Ctrl+C` in that terminal removes the output. The output is persistent only while that process is alive; it is not a boot-time virtual EDID. With the tested KWin backend, `--name Tablet` appears as `Virtual-Tablet` in KScreen. Use the exact output name KScreen reports for `output_name` and the remaining checks; adapt the examples if it differs. `1920x1200` is a starting mode; use a mode your client and panel handle.
 
 In a second terminal, verify the output:
 
@@ -302,10 +303,10 @@ Both instances capture the same compositor session. A window can be moved betwee
 The optional preflight used in the reference setup checks that exactly one `Virtual-Tablet` output is connected and enabled at startup. That is a fail-fast check, not a guarantee:
 
 - it runs before Sunshine starts, so it does not protect a later disconnect, disable, or loss;
-- if the requested output disappears during a stream, the KWin backend can fall back to another display;
+- in one test, removing the virtual output during a stream made Sunshine switch to another display;
 - the configured `output_name` and the actual `Screencasting output name` can diverge in that case.
 
-If zero frames from another display matters, stop the stream when the expected output is lost. This stock-binary recipe does not provide strict isolation.
+Do not use this recipe if sending even one frame from another display would be unacceptable. Stopping the stream after noticing a switch cannot undo frames already sent.
 
 ### Touch and the shared virtual HID identity
 
@@ -317,7 +318,7 @@ The workaround used here:
 - use a physical mouse or trackpad connected to the client for the **Desktop** card;
 - do not promise, and do not attempt to maintain, two independently durable touch mappings by editing `kcminputrc`.
 
-A live D-Bus assignment can be useful for diagnosis, but it is not durable and does not create two settings. See `TROUBLESHOOTING.md` for the read-only checks.
+A live D-Bus assignment can be useful for diagnosis, but it is not durable and does not create two settings. See [Troubleshooting](Troubleshooting.md) for the read-only checks.
 
 ### One stream at a time
 
@@ -325,7 +326,7 @@ The tested path opens one stream at a time. Simultaneous streams were not tested
 
 ### Audio, keyboard, and capture quality
 
-Audio and keyboard were not part of this pass. Keep the settings that already work on the primary instance. Encoder choice, bitrate, HDR, and frame pacing are outside this recipe; only the capture source, port, and profile isolation are changed.
+Opening and closing the Plasma on-screen keyboard worked on the Galaxy Tab S9. Typing with it and audible audio on the client were not verified. Keep the settings that already work on the primary instance. Encoder choice, bitrate, HDR, and frame pacing are outside this recipe; only the capture source, port, and profile isolation are changed.
 
 ## Daily use
 
@@ -340,7 +341,7 @@ Order matters:
 
 **Resume:** if both processes stayed alive and you only ended the client stream, reopening the same card and using Resume should return to the same output. If `krfb-virtualmonitor` was restarted, do not use Resume to test a different output; open a new connection and verify the capture line again.
 
-**Autostart:** this draft does not ship or validate user units. Starting both processes manually is the supported path here. A user unit for `krfb-virtualmonitor` and a unit for the second Sunshine instance were prepared on the reference machine, but a fresh-login cycle was not verified, so they are intentionally not presented as working helpers.
+**Autostart:** this guide uses a manual start for the virtual monitor and secondary Sunshine instance. It does not ship user units or claim that the secondary instance starts after a fresh Plasma login.
 
 ## Rollback
 
@@ -365,7 +366,7 @@ The second profile does not modify the primary. The only change to the primary i
 - Both instances accept input and stream the session. Protect the second port family exactly like the primary: LAN or VPN only, host firewall on, UPnP disabled, no internet forwarding.
 - Pairing is trust. Anyone who can complete pairing gets control of the session. Keep the web UI on localhost; do not expose `48990`.
 - `krfb-virtualmonitor` without `--password` is intended not to open a VNC listener. Verify with `ss`; if 5900 is listening, stop and investigate before continuing.
-- Before sharing logs publicly, remove hostnames, addresses, usernames, pairing PINs, certificates, and any private display names. This draft contains no such material.
+- Before sharing logs publicly, remove hostnames, addresses, usernames, pairing PINs, certificates, and any private display names. Do not attach the full profile or a raw log dump.
 
 ## Out of scope
 
@@ -385,3 +386,6 @@ The second profile does not modify the primary. The only change to the primary i
 - Krfb source and issue tracker — <https://invent.kde.org/network/krfb>
 - Local command reference: `krfb-virtualmonitor --help` on the target system.
 
+## License
+
+This guide is licensed under [CC BY 4.0](LICENCE). It does not distribute or license Sunshine itself.
