@@ -1,6 +1,6 @@
 # Troubleshooting
 
-This file covers the two-instance layout in `README.md`. It assumes:
+This file covers the two-instance layout in the [setup guide](README.md). It assumes:
 
 - stock Sunshine `v2026.914.233613` (or a close build) with `capture = kwin`;
 - KDE Plasma/KWin 6.7.5 on Wayland;
@@ -17,7 +17,13 @@ For the secondary instance running in the foreground, the terminal output is the
 
 ```bash
 systemctl --user list-unit-files --no-pager | grep -i sunshine
-journalctl --user -u <unit> -b --no-pager
+```
+
+Copy the exact unit name from that list. Run the next block and enter that name when prompted:
+
+```bash
+IFS= read -r -p 'Sunshine unit: ' unit && [ -n "$unit" ] &&
+  journalctl --user -u "$unit" -b --no-pager
 ```
 
 For each connection, find the block from `CLIENT CONNECTED` to the first effective capture, then look for:
@@ -96,10 +102,16 @@ First check which profile each process is using. Basic process list:
 ps -C sunshine -o pid=,args=
 ```
 
-For a specific PID, inspect only the relevant environment keys:
+Pick the Sunshine process from that list. Run this block and enter its numeric PID to inspect only the relevant environment keys:
 
 ```bash
-tr '\0' '\n' < /proc/<pid>/environ | grep -E '^(XDG_CONFIG_HOME|CONFIGURATION_DIRECTORY|SUNSHINE_MIGRATE_CONFIG)='
+(
+  IFS= read -r -p 'Sunshine PID: ' pid || exit 1
+  [[ $pid =~ ^[1-9][0-9]*$ ]] || { printf '%s\n' 'Enter a numeric PID.' >&2; exit 1; }
+  set -o pipefail
+  tr '\0' '\n' < "/proc/$pid/environ" |
+    grep -E '^(XDG_CONFIG_HOME|CONFIGURATION_DIRECTORY|SUNSHINE_MIGRATE_CONFIG)='
+)
 ```
 
 Then compare the effective settings without printing credentials:
